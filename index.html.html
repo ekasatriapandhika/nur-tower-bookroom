@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nur Tower — Executive Room Reservation System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .bg-luxury-mesh {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(79, 70, 229, 0.28) 0px, transparent 50%),
+        radial-gradient(at 85% 20%, rgba(217, 119, 6, 0.22) 0px, transparent 48%),
+        radial-gradient(at 50% 88%, rgba(37, 99, 235, 0.24) 0px, transparent 55%);
+    }
+    .bg-app-pattern {
+      background-color: #f3f6fb;
+      background-image:
+        radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .gold-border-glow {
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 12px 30px -10px rgba(217, 119, 6, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-app-pattern text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- ==================== HALAMAN LOGIN MEWAH & INTERAKTIF ==================== -->
+  <section id="loginScreen" class="min-h-screen bg-luxury-mesh text-white flex flex-col justify-between p-4 sm:p-6 lg:p-10 relative overflow-hidden">
+    <!-- Pola Grid Arsitektural Halus -->
+    <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+    <!-- Header Login -->
+    <header class="relative z-10 max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/10">
+      <div class="flex items-center gap-3.5">
+        <div class="w-13 h-13 w-12 h-12 rounded-2xl overflow-hidden bg-slate-900 border-2 border-amber-400/80 gold-border-glow flex items-center justify-center shrink-0">
+          <img
+            src="WhatsApp Image 2026-12-11 at 14.15.48.jpeg"
+            alt="Logo Nur Tower"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; document.getElementById('loginHeaderLogoSvg').classList.remove('hidden');"
+          />
+          <svg id="loginHeaderLogoSvg" class="hidden w-8 h-8" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="ntGold1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A" />
+                <stop offset="50%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#926B15" />
+              </linearGradient>
+            </defs>
+            <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" stroke="url(#ntGold1)" stroke-width="3" fill="#0F172A"/>
+            <path d="M21 42V22L35 42V22M35 22H45M40 22V42" stroke="url(#ntGold1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.24em] text-amber-300">Nur Tower Jakarta</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 font-semibold">Premium Facility</span>
+          </div>
+          <h1 class="font-display text-lg sm:text-xl font-extrabold text-white tracking-tight">Sistem Peminjaman Ruangan</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="hidden sm:inline-flex items-center gap-2 text-xs font-semibold text-slate-200 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-4 py-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Sistem Reservasi Aktif 24/7
+        </span>
+      </div>
+    </header>
+
+    <!-- Konten Utama Login -->
+    <main class="relative z-10 max-w-7xl w-full mx-auto my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Kolom Kiri: Showcase Visual Ruangan & Keunggulan -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-indigo-500/20 border border-amber-300/30 text-xs font-semibold text-amber-200">
+          <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          Smart Building &amp; Venue Management
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-4xl xl:text-[42px] font-extrabold text-white leading-[1.14] tracking-tight">
+          Reservasi Ruang Rapat &amp; Auditorium <span class="bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-300 bg-clip-text text-transparent">Nur Tower</span> dalam Satu Portal
+        </h2>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+          Nikmati kemudahan pengajuan ruangan dengan deteksi bentrok jadwal otomatis, verifikasi dokumen digital oleh Admin Officer, persetujuan Pihak Berwenang, hingga penerbitan kartu <strong class="text-white">Nur Tower e-Pass</strong>.
+        </p>
+
+        <!-- Preview Galeri Mini 3 Ruangan Ikonik -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <div class="group relative h-28 sm:h-32 rounded-2xl overflow-hidden border border-white/15 shadow-lg">
+            <img src="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=600&q=80" alt="Auditorium Utama" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5">
+              <span class="text-[10px] font-bold text-amber-300 block">Lantai 3</span>
+              <span class="text-xs font-bold text-white truncate block">Auditorium Utama</span>
+            </div>
+          </div>
+          <div class="group relative h-28 sm:h-32 rounded-2xl overflow-hidden border border-white/15 shadow-lg">
+            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80" alt="Ruang Rapat Executive" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5">
+              <span class="text-[10px] font-bold text-amber-300 block">Lantai 12</span>
+              <span class="text-xs font-bold text-white truncate block">Rapat Executive</span>
+            </div>
+          </div>
+          <div class="group relative h-28 sm:h-32 rounded-2xl overflow-hidden border border-white/15 shadow-lg">
+            <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=600&q=80" alt="Sky Lounge & Conference" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5">
+              <span class="text-[10px] font-bold text-amber-300 block">Lantai 25</span>
+              <span class="text-xs font-bold text-white truncate block">Sky Lounge</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Langkah Alur Ringkas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
+          <div class="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3">
+            <span class="inline-flex w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-extrabold items-center justify-center mb-1.5">1</span>
+            <p class="font-bold text-white">Login ID</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Validasi hak akses</p>
+          </div>
+          <div class="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3">
+            <span class="inline-flex w-6 h-6 rounded-lg bg-indigo-500 text-white font-extrabold items-center justify-center mb-1.5">2</span>
+            <p class="font-bold text-white">Cek Bentrok</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Slot waktu real-time</p>
+          </div>
+          <div class="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3">
+            <span class="inline-flex w-6 h-6 rounded-lg bg-blue-500 text-white font-extrabold items-center justify-center mb-1.5">3</span>
+            <p class="font-bold text-white">Verifikasi</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Pemeriksaan Admin</p>
+          </div>
+          <div class="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3">
+            <span class="inline-flex w-6 h-6 rounded-lg bg-emerald-500 text-white font-extrabold items-center justify-center mb-1.5">4</span>
+            <p class="font-bold text-white">e-Pass Resmi</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Izin masuk ruangan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Kartu Login ID & 5 Akun Kartun -->
+      <div class="lg:col-span-6 bg-white text-slate-900 rounded-3xl border border-white/20 shadow-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Akses Portal Terpadu</span>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Masuk dengan ID Pengguna</h3>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+            5 Akun Terdaftar
+          </span>
+        </div>
+
+        <!-- Form Login ID -->
+        <form id="loginForm" class="space-y-2">
+          <label for="loginIdInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            Masukkan ID Pengguna Anda
+          </label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input
+                type="text"
+                id="loginIdInput"
+                placeholder="Ketik ID: NT121526"
+                autocomplete="off"
+                class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-900 uppercase tracking-widest focus:bg-white focus:outline-none focus:border-indigo-600 transition"
+              />
+            </div>
+            <button
+              type="submit"
+              class="rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-700 hover:to-blue-800 active:scale-[0.99] text-white font-bold text-sm px-6 py-3 shadow-lg shadow-indigo-600/25 transition cursor-pointer shrink-0"
+            >
+              Validasi &amp; Masuk &rarr;
+            </button>
+          </div>
+          <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 pt-1"></p>
+        </form>
+
+        <!-- Pilihan Cepat 5 Pengguna -->
+        <div class="pt-1 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Akun Langsung (1-Klik Login)</p>
+            <span class="text-[11px] text-slate-400">Pemohon &bull; Admin &bull; Berwenang</span>
+          </div>
+          <div id="quickAccountGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Dirender dinamis -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Login -->
+    <footer class="relative z-10 max-w-7xl w-full mx-auto pt-4 border-t border-white/10 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+      <span>&copy; 2026 Nur Tower Management &bull; Jakarta</span>
+      <span>Sistem Peminjaman &amp; Manajemen Ruangan Terintegrasi</span>
+    </footer>
+  </section>
+
+  <!-- ==================== APLIKASI UTAMA SETELAH LOGIN ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navbar Eksekutif -->
+    <header class="sticky top-0 z-40 bg-slate-950 text-white border-b border-white/10 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[70px] flex items-center justify-between gap-3">
+        <!-- Brand & Logo Nur Tower -->
+        <button
+          type="button"
+          onclick="switchTab('dashboard')"
+          class="flex items-center gap-3.5 text-left cursor-pointer focus:outline-none min-w-0 group"
+        >
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-slate-900 border-2 border-amber-400/75 shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+            <img
+              src="WhatsApp Image 2026-12-11 at 14.15.48.jpeg"
+              alt="Logo Nur Tower"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; document.getElementById('navLogoSvg').classList.remove('hidden');"
+            />
+            <svg id="navLogoSvg" class="hidden w-7 h-7" viewBox="0 0 64 64" fill="none">
+              <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" stroke="#D4AF37" stroke-width="3.5" fill="#0F172A"/>
+              <path d="M21 42V22L35 42V22M35 22H45M40 22V42" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-sm sm:text-base text-white tracking-tight truncate">NUR TOWER</span>
+              <span class="hidden lg:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">Portal</span>
+            </div>
+            <span id="headerRoleSubtitle" class="text-[11px] font-medium text-slate-300 block truncate">Sistem Peminjaman Ruangan</span>
+          </div>
+        </button>
+
+        <!-- Navigasi Tab Desktop -->
+        <nav id="desktopNavTabs" class="hidden md:flex items-center gap-1.5 bg-white/[0.07] p-1.5 rounded-xl border border-white/10">
+          <!-- Tab dinamis sesuai peran -->
+        </nav>
+
+        <!-- Kontrol Kanan: Notifikasi, Ganti Akun, Keluar -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Tombol Notifikasi -->
+          <div class="relative">
+            <button
+              type="button"
+              id="notifBtn"
+              onclick="toggleNotifPanel()"
+              aria-label="Notifikasi"
+              class="relative p-2.5 rounded-xl border border-white/15 bg-white/[0.07] hover:bg-white/15 text-slate-200 hover:text-white transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shadow">
+                0
+              </span>
+            </button>
+
+            <!-- Dropdown Panel Notifikasi -->
+            <div id="notifPanel" class="hidden absolute right-0 mt-2.5 w-80 sm:w-96 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+              <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Notifikasi Sistem</span>
+                <button type="button" onclick="markAllNotifsRead()" class="text-xs font-semibold text-indigo-300 hover:text-white cursor-pointer">
+                  Tandai dibaca
+                </button>
+              </div>
+              <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 custom-scrollbar">
+                <!-- Dirender dinamis -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Dropdown Ganti Peran/Akun Cepat -->
+          <select
+            id="switchUserSelect"
+            onchange="quickSwitchAccount(this.value)"
+            aria-label="Ganti Pengguna"
+            class="hidden sm:block rounded-xl border border-white/15 bg-slate-900 hover:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+          >
+            <!-- Dirender dinamis -->
+          </select>
+
+          <!-- Tombol Keluar -->
+          <button
+            type="button"
+            onclick="logoutUser()"
+            class="rounded-xl border border-rose-400/30 bg-rose-500/15 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-semibold px-3.5 py-2.5 transition cursor-pointer"
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Mobile -->
+      <div class="md:hidden border-t border-white/10 bg-slate-900/95 px-4 py-2 overflow-x-auto">
+        <div id="mobileNavTabs" class="flex items-center gap-1.5">
+          <!-- Tab mobile dinamis -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <!-- Hero Banner Profil Pengguna Aktif -->
+      <section id="activeProfileCard" class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-7 shadow-xl border border-indigo-500/20 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <!-- Dirender dinamis -->
+      </section>
+
+      <!-- Area Konten Dinamis per Halaman/Tab -->
+      <div id="tabContentArea" class="space-y-6 animate-fade-up">
+        <!-- Dirender dinamis -->
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/90 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold text-slate-700">Nur Tower &bull; Sistem Peminjaman Ruangan Eksekutif</span>
+        <span id="footerAccountInfo">Sesi Aktif</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL GALERI / PRATINJAU FOTO RUANGAN ==================== -->
+  <div id="roomPhotoModal" class="hidden fixed inset-0 z-[85] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div id="roomPhotoModalContent">
+        <!-- Dirender dinamis -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU DOKUMEN LAMPIRAN ==================== -->
+  <div id="docModal" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Lampiran Dokumen Pengajuan</p>
+          <h3 id="docModalTitle" class="font-display text-base sm:text-lg font-bold truncate">Pratinjau Dokumen</h3>
+        </div>
+        <button type="button" onclick="closeDocModal()" class="p-2 rounded-xl hover:bg-white/15 text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="docModalBody" class="p-6 overflow-y-auto space-y-4 custom-scrollbar text-sm text-slate-700">
+        <!-- Isi pratinjau dokumen -->
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeDocModal()" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-5 py-2.5 cursor-pointer">
+          Tutup Pratinjau
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL E-PASS SURAT IZIN RUANGAN ==================== -->
+  <div id="epassModal" class="hidden fixed inset-0 z-[80] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-amber-300/60">
+      <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white p-6 flex items-center justify-between gap-4 border-b border-amber-400/30">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl overflow-hidden bg-slate-900 border-2 border-amber-400/80 flex items-center justify-center shrink-0">
+            <img
+              src="WhatsApp Image 2026-12-11 at 14.15.48.jpeg"
+              alt="Logo Nur Tower"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; document.getElementById('epassLogoSvg').classList.remove('hidden');"
+            />
+            <svg id="epassLogoSvg" class="hidden w-8 h-8" viewBox="0 0 64 64" fill="none">
+              <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" stroke="#D4AF37" stroke-width="3.5" fill="#0F172A"/>
+              <path d="M21 42V22L35 42V22M35 22H45M40 22V42" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-amber-300 font-extrabold block">Izin Resmi Penggunaan Ruangan</span>
+            <h3 class="font-display text-xl font-extrabold">Nur Tower e-Pass</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeEpassModal()" class="p-2 rounded-xl hover:bg-white/15 text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="epassModalBody" class="p-6 space-y-4">
+        <!-- Dirender dinamis -->
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="window.print()" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold px-4 py-2.5 cursor-pointer">
+          Cetak e-Pass
+        </button>
+        <button type="button" onclick="closeEpassModal()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KELOLA / EDIT RUANGAN (ADMIN OFFICER) ==================== -->
+  <div id="roomEditModal" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Kelola Ruangan Nur Tower</p>
+          <h3 class="font-display text-lg font-bold">Edit Ruangan, Gambar &amp; Fasilitas</h3>
+        </div>
+        <button type="button" onclick="closeRoomEditModal()" class="p-2 rounded-xl hover:bg-white/15 text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="roomEditForm" class="p-6 space-y-4">
+        <input type="hidden" id="editRoomId" />
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Ruangan</label>
+          <input type="text" id="editRoomName" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Jenis Ruangan</label>
+            <input type="text" id="editRoomType" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Lantai</label>
+            <input type="text" id="editRoomFloor" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kapasitas</label>
+            <input type="number" id="editRoomCapacity" min="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Fasilitas (pisahkan dengan koma)</label>
+          <input type="text" id="editRoomFacilities" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Status Ruangan</label>
+          <select id="editRoomStatus" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Aktif">Aktif</option>
+            <option value="Perawatan">Perawatan</option>
+          </select>
+        </div>
+        <!-- Pengaturan Gambar Ruangan -->
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Gambar Interior Ruangan</label>
+            <span class="text-[11px] font-medium text-slate-500">URL, Preset, atau Unggah Foto</span>
+          </div>
+          <div id="editRoomImagePreviewBox" class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="editRoomImagePreset" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Preset Gambar</label>
+              <select id="editRoomImagePreset" onchange="applyRoomImagePreset(this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">-- Pilih Preset Interior --</option>
+                <option value="auditorium">Auditorium &amp; Teater</option>
+                <option value="executive">Ruang Rapat Executive</option>
+                <option value="skylounge">Sky Lounge &amp; Conference</option>
+                <option value="training">Ruang Pelatihan &amp; Workshop</option>
+                <option value="collab">Ruang Diskusi Kolaboratif</option>
+              </select>
+            </div>
+            <div>
+              <label for="editRoomImageFile" class="block text-[11px] font-semibold text-slate-600 mb-1">Atau Unggah Foto Baru</label>
+              <input
+                type="file"
+                id="editRoomImageFile"
+                accept="image/*"
+                onchange="handleRoomImageUpload(event)"
+                class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="editRoomImageUrl" class="block text-[11px] font-semibold text-slate-600 mb-1">URL Gambar Ruangan</label>
+            <input
+              type="text"
+              id="editRoomImageUrl"
+              oninput="updateEditRoomPreview(this.value)"
+              placeholder="https://..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Deskripsi</label>
+          <textarea id="editRoomDesc" rows="2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeRoomEditModal()" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2.5 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 cursor-pointer">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIKA JAVASCRIPT APLIKASI ==================== -->
+  <script>
+    // ==================== 1. AVATAR KARTUN VEKTOR & DATA 5 PENGGUNA ====================
+    function getCartoonAvatarSVG(userId) {
+      const avatars = {
+        NT121526: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="50" fill="#E0E7FF"/>
+            <circle cx="50" cy="88" r="32" fill="#1E3A8A"/>
+            <path d="M42 64 L50 76 L58 64 Z" fill="#FFFFFF"/>
+            <path d="M48 67 L52 67 L51 82 L49 82 Z" fill="#4F46E5"/>
+            <rect x="44" y="54" width="12" height="12" rx="5" fill="#F3C69F"/>
+            <circle cx="50" cy="41" r="18" fill="#F7D1B0"/>
+            <path d="M32 38 C32 23, 68 23, 68 38 C66 30, 56 27, 46 29 C38 30, 34 34, 32 38 Z" fill="#1E293B"/>
+            <circle cx="43.5" cy="41" r="2.2" fill="#0F172A"/>
+            <circle cx="56.5" cy="41" r="2.2" fill="#0F172A"/>
+            <path d="M45 48 Q50 52 55 48" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </svg>
+        `,
+        NT122926: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="50" fill="#FEF3C7"/>
+            <circle cx="50" cy="88" r="32" fill="#1E293B"/>
+            <path d="M41 64 L50 76 L59 64 Z" fill="#FFFFFF"/>
+            <path d="M30 43 C30 24, 70 24, 70 43 C70 60, 62 68, 50 68 C38 68, 30 60, 30 43 Z" fill="#0F172A"/>
+            <circle cx="50" cy="43" r="15.5" fill="#FAD7BD"/>
+            <circle cx="44.5" cy="42.5" r="2.1" fill="#0F172A"/>
+            <circle cx="55.5" cy="42.5" r="2.1" fill="#0F172A"/>
+            <circle cx="41" cy="46.5" r="2.2" fill="#FDA4AF" opacity="0.6"/>
+            <circle cx="59" cy="46.5" r="2.2" fill="#FDA4AF" opacity="0.6"/>
+            <path d="M45.5 49.5 Q50 53.5 54.5 49.5" stroke="#BE123C" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        `,
+        NT121326: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="50" fill="#DBEAFE"/>
+            <circle cx="50" cy="88" r="32" fill="#1E293B"/>
+            <path d="M41 64 L50 76 L59 64 Z" fill="#FFFFFF"/>
+            <path d="M31 42 C31 23, 69 23, 69 42 C69 59, 61 67, 50 67 C39 67, 31 59, 31 42 Z" fill="#111827"/>
+            <circle cx="50" cy="43" r="15.5" fill="#F8D2B4"/>
+            <circle cx="44.5" cy="42" r="2.1" fill="#0F172A"/>
+            <circle cx="55.5" cy="42" r="2.1" fill="#0F172A"/>
+            <path d="M45 49 Q50 54 55 49" stroke="#BE123C" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          </svg>
+        `,
+        NT120826: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="50" fill="#D1FAE5"/>
+            <circle cx="50" cy="88" r="32" fill="#0F172A"/>
+            <path d="M41 64 L50 76 L59 64 Z" fill="#FFFFFF"/>
+            <path d="M30 43 C30 23, 70 23, 70 43 C70 61, 61 69, 50 69 C39 69, 30 61, 30 43 Z" fill="#E7D3B8"/>
+            <circle cx="50" cy="43" r="15.5" fill="#FAD7BD"/>
+            <circle cx="44.5" cy="42.5" r="2.1" fill="#0F172A"/>
+            <circle cx="55.5" cy="42.5" r="2.1" fill="#0F172A"/>
+            <path d="M45.5 49.5 Q50 53.5 54.5 49.5" stroke="#9F1239" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          </svg>
+        `,
+        NT121426: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="50" fill="#FCE7F3"/>
+            <circle cx="50" cy="88" r="32" fill="#0F172A"/>
+            <path d="M41 64 L50 76 L59 64 Z" fill="#FFFFFF"/>
+            <path d="M30 43 C30 23, 70 23, 70 43 C70 61, 61 69, 50 69 C39 69, 30 61, 30 43 Z" fill="#BFA88E"/>
+            <circle cx="50" cy="43" r="15.5" fill="#FAD7BD"/>
+            <circle cx="44.5" cy="42.5" r="2.1" fill="#0F172A"/>
+            <circle cx="55.5" cy="42.5" r="2.1" fill="#0F172A"/>
+            <path d="M45 49 Q50 54 55 49" stroke="#9F1239" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          </svg>
+        `
+      };
+      return avatars[userId] || avatars.NT121526;
+    }
+
+    function renderUserAvatar(user, sizeClass = 'w-12 h-12') {
+      return `
+        <div class="${sizeClass} rounded-full overflow-hidden border-2 border-amber-300/70 shadow-sm shrink-0 bg-white">
+          ${getCartoonAvatarSVG(user.id)}
+        </div>
+      `;
+    }
+
+    const USERS = [
+      {
+        id: 'NT121526',
+        name: 'Sindhu Wiranata',
+        role: 'pemohon',
+        roleLabel: 'Pemohon',
+        title: 'Karyawan',
+        department: 'Divisi Pengembangan Bisnis'
+      },
+      {
+        id: 'NT122926',
+        name: 'Najwa Maharani',
+        role: 'admin',
+        roleLabel: 'Admin Officer',
+        title: 'Admin Officer',
+        department: 'Operasional Gedung Nur Tower'
+      },
+      {
+        id: 'NT121326',
+        name: 'Sabrina Fadillah',
+        role: 'admin',
+        roleLabel: 'Admin Officer',
+        title: 'Admin Officer',
+        department: 'Operasional Gedung Nur Tower'
+      },
+      {
+        id: 'NT120826',
+        name: 'Nur Elisa Putri',
+        role: 'berwenang',
+        roleLabel: 'Pihak Berwenang',
+        title: 'Direktur',
+        department: 'Direktorat Operasional Nur Tower'
+      },
+      {
+        id: 'NT121426',
+        name: 'Xena Husena',
+        role: 'berwenang',
+        roleLabel: 'Pihak Berwenang',
+        title: 'Head of Direktur',
+        department: 'Pimpinan Eksekutif Nur Tower'
+      }
+    ];
+
+    // ==================== 2. DATA RUANGAN, GAMBAR INTERIOR & PENGAJUAN AWAL ====================
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const ROOM_IMAGE_PRESETS = {
+      auditorium: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
+      executive: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+      skylounge: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80',
+      training: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
+      collab: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80'
+    };
+
+    function getRoomFallbackSVG(roomKey, labelText = 'Nur Tower Interior') {
+      const palettes = {
+        auditorium: { bg1: '#1E1B4B', bg2: '#3730A3', accent: '#FBBF24' },
+        executive: { bg1: '#0F172A', bg2: '#1E3A8A', accent: '#38BDF8' },
+        skylounge: { bg1: '#1E293B', bg2: '#0F766E', accent: '#A7F3D0' },
+        training: { bg1: '#312E81', bg2: '#4F46E5', accent: '#C7D2FE' },
+        collab: { bg1: '#1E3A8A', bg2: '#2563EB', accent: '#FDE68A' }
+      };
+      const p = palettes[roomKey] || palettes.executive;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${p.bg1}"/>
+              <stop offset="100%" stop-color="${p.bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#g)"/>
+          <g stroke="${p.accent}" stroke-opacity="0.25" stroke-width="2" fill="none">
+            <rect x="60" y="60" width="680" height="330" rx="18"/>
+            <line x1="60" y1="310" x2="740" y2="310"/>
+            <rect x="140" y="110" width="220" height="140" rx="8"/>
+            <rect x="440" y="110" width="220" height="140" rx="8"/>
+          </g>
+          <text x="400" y="232" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="26" font-weight="700">${labelText}</text>
+          <text x="400" y="266" text-anchor="middle" fill="${p.accent}" font-family="sans-serif" font-size="14" letter-spacing="3">NUR TOWER JAKARTA</text>
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function renderRoomPhotoHTML(room, heightClass = 'h-48', showBadges = true) {
+      const fallbackDataUri = getRoomFallbackSVG(room.presetKey || 'executive', room.name);
+      return `
+        <div
+          onclick="openRoomPhotoModal('${room.id}')"
+          title="Klik untuk memperbesar tampilan ruangan ${room.name}"
+          class="relative ${heightClass} w-full overflow-hidden bg-slate-900 select-none cursor-zoom-in"
+        >
+          <img
+            src="${room.imageUrl}"
+            alt="Interior ${room.name}"
+            loading="lazy"
+            onerror="this.onerror=null; this.src='${fallbackDataUri}';"
+            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+          ${showBadges ? `
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950/80 text-amber-300 backdrop-blur-xs border border-amber-400/25">
+                ${room.floor}
+              </span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-2xs ${
+                room.status === 'Aktif'
+                  ? 'bg-emerald-500/95 text-white'
+                  : 'bg-amber-500/95 text-white'
+              }">
+                ${room.status}
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold text-amber-200 tracking-wide block">${room.roomType}</span>
+                <span class="inline-flex items-center gap-1 text-[10px] text-white/85 mt-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+                  </svg>
+                  Klik untuk lihat foto ruangan
+                </span>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 shadow-2xs shrink-0">
+                <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                ${room.capacity} Orang
+              </span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function openRoomPhotoModal(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      const fallbackDataUri = getRoomFallbackSVG(room.presetKey || 'executive', room.name);
+      const isPemohon = state.currentUser && state.currentUser.role === 'pemohon';
+
+      document.getElementById('roomPhotoModalContent').innerHTML = `
+        <div class="relative h-64 sm:h-80 w-full bg-slate-900 overflow-hidden">
+          <img
+            src="${room.imageUrl}"
+            alt="Tampilan ${room.name}"
+            onerror="this.onerror=null; this.src='${fallbackDataUri}';"
+            class="w-full h-full object-cover object-center"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+          <button
+            type="button"
+            onclick="closeRoomPhotoModal()"
+            class="absolute top-4 right-4 p-2.5 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white border border-white/20 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <div class="absolute bottom-5 left-6 right-6 text-white">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-400 text-slate-950 mb-2">
+              ${room.roomType} &bull; ${room.floor}
+            </span>
+            <h3 class="font-display text-2xl sm:text-3xl font-extrabold">${room.name}</h3>
+          </div>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-semibold text-slate-600">Kapasitas Maksimal: <strong class="text-slate-900">${room.capacity} Orang</strong></span>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full ${room.status === 'Aktif' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+              Status: ${room.status}
+            </span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">${room.description}</p>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Fasilitas Ruangan</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${room.facilities.map(f => `<span class="text-xs bg-indigo-50/70 text-indigo-900 border border-indigo-100 px-3 py-1 rounded-full font-medium">${f}</span>`).join('')}
+            </div>
+          </div>
+          <div class="pt-3 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onclick="closeRoomPhotoModal()"
+              class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2.5 cursor-pointer"
+            >
+              Tutup
+            </button>
+            ${isPemohon && room.status === 'Aktif' ? `
+              <button
+                type="button"
+                onclick="closeRoomPhotoModal(); goToBookingWithRoom('${room.id}');"
+                class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 cursor-pointer shadow-sm"
+              >
+                Ajukan Peminjaman Ruangan Ini
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('roomPhotoModal').classList.remove('hidden');
+    }
+
+    function closeRoomPhotoModal() {
+      document.getElementById('roomPhotoModal').classList.add('hidden');
+    }
+
+    const INITIAL_ROOMS = [
+      {
+        id: 'RM-AUD-01',
+        name: 'Auditorium Utama',
+        roomType: 'Auditorium & Seminar',
+        floor: 'Lantai 3',
+        capacity: 250,
+        status: 'Aktif',
+        presetKey: 'auditorium',
+        imageUrl: ROOM_IMAGE_PRESETS.auditorium,
+        facilities: ['LED Videotron 4K', 'Sound System Line Array', 'Podium & Wireless Mic', 'Streaming Hybrid', 'AC Sentral'],
+        description: 'Ruang pertemuan skala besar dengan tata akustik teater untuk seminar korporat, town hall, dan peluncuran program.'
+      },
+      {
+        id: 'RM-EXEC-02',
+        name: 'Ruang Rapat Executive',
+        roomType: 'Boardroom Eksekutif',
+        floor: 'Lantai 12',
+        capacity: 20,
+        status: 'Aktif',
+        presetKey: 'executive',
+        imageUrl: ROOM_IMAGE_PRESETS.executive,
+        facilities: ['Smart TV 85"', 'Video Conference', 'Meja Konferensi Eksekutif', 'Papan Tulis Kaca', 'Layanan Konsumsi'],
+        description: 'Ruang rapat tertutup berstandar eksekutif untuk koordinasi pimpinan, presentasi strategis, dan tamu VIP.'
+      },
+      {
+        id: 'RM-SKY-03',
+        name: 'Sky Lounge & Conference',
+        roomType: 'Executive Lounge & Forum',
+        floor: 'Lantai 25',
+        capacity: 60,
+        status: 'Aktif',
+        presetKey: 'skylounge',
+        imageUrl: ROOM_IMAGE_PRESETS.skylounge,
+        facilities: ['Panoramic City View', 'Dual Wireless Display', 'Lounge Seating & Banquet', 'Audio Konferensi', 'Pantry Eksklusif'],
+        description: 'Ruang konferensi panorama lantai atas untuk forum bisnis, jamuan mitra strategis, dan diskusi panel.'
+      },
+      {
+        id: 'RM-TRAIN-04',
+        name: 'Ruang Pelatihan & Workshop',
+        roomType: 'Training & Seminar Room',
+        floor: 'Lantai 5',
+        capacity: 45,
+        status: 'Aktif',
+        presetKey: 'training',
+        imageUrl: ROOM_IMAGE_PRESETS.training,
+        facilities: ['Dual Proyektor HD', 'Sistem Audio Ruang', 'Meja & Kursi Modular', 'Papan Presentasi'],
+        description: 'Dirancang dengan tata letak modular untuk pelatihan internal, workshop intensif, dan sosialisasi prosedur.'
+      },
+      {
+        id: 'RM-COLLAB-05',
+        name: 'Ruang Diskusi Kolaboratif',
+        roomType: 'Creative Meeting Space',
+        floor: 'Lantai 8',
+        capacity: 12,
+        status: 'Aktif',
+        presetKey: 'collab',
+        imageUrl: ROOM_IMAGE_PRESETS.collab,
+        facilities: ['Interactive Display', 'Flipchart & Spidol', 'Wi-Fi Prioritas', 'Stopkontak Meja'],
+        description: 'Ruang diskusi tim lintas divisi yang nyaman untuk sesi brainstorming, sprint planning, dan koordinasi harian.'
+      }
+    ];
+
+    function createInitialBookings() {
+      const today = getTodayISO();
+      return [
+        {
+          id: 'BK-2026-101',
+          queueNumber: 1,
+          roomId: 'RM-COLLAB-05',
+          roomName: 'Ruang Diskusi Kolaboratif',
+          applicantId: 'NT121526',
+          applicantName: 'Sindhu Wiranata',
+          department: 'Divisi Pengembangan Bisnis',
+          purpose: 'Sinkronisasi Rencana Ekspansi Kemitraan Kuartal I',
+          date: today,
+          startTime: '13:00',
+          endTime: '15:00',
+          participants: 10,
+          status: 'Menunggu Persetujuan Admin',
+          adminNote: '',
+          authorityNote: '',
+          document: {
+            fileName: 'Surat_Permohonan_Kolaborasi_Kemitraan.pdf',
+            fileType: 'application/pdf',
+            dataUrl: null,
+            summaryText: 'Surat permohonan penggunaan Ruang Diskusi Kolaboratif untuk rapat sinkronisasi kemitraan bisnis dengan 10 peserta internal.'
+          }
+        },
+        {
+          id: 'BK-2026-102',
+          queueNumber: 2,
+          roomId: 'RM-TRAIN-04',
+          roomName: 'Ruang Pelatihan & Workshop',
+          applicantId: 'NT121526',
+          applicantName: 'Sindhu Wiranata',
+          department: 'Divisi Pengembangan Bisnis',
+          purpose: 'Workshop Penyusunan Proposal & Standar Presentasi',
+          date: today,
+          startTime: '15:30',
+          endTime: '17:00',
+          participants: 30,
+          status: 'Menunggu Persetujuan Admin',
+          adminNote: '',
+          authorityNote: '',
+          document: {
+            fileName: 'Tor_Workshop_Proposal_Bisnis.pdf',
+            fileType: 'application/pdf',
+            dataUrl: null,
+            summaryText: 'Kerangka acuan kegiatan pelatihan penyusunan proposal bisnis selama 1,5 jam untuk 30 peserta.'
+          }
+        },
+        {
+          id: 'BK-2026-099',
+          queueNumber: null,
+          roomId: 'RM-EXEC-02',
+          roomName: 'Ruang Rapat Executive',
+          applicantId: 'NT121526',
+          applicantName: 'Sindhu Wiranata',
+          department: 'Divisi Pengembangan Bisnis',
+          purpose: 'Rapat Evaluasi Kinerja Bulanan',
+          date: today,
+          startTime: '09:00',
+          endTime: '11:00',
+          participants: 16,
+          status: 'Menunggu Persetujuan Pihak Berwenang',
+          adminNote: 'Data pengajuan dan dokumen permohonan telah lengkap dan terverifikasi.',
+          authorityNote: '',
+          document: {
+            fileName: 'Nota_Dinas_Evaluasi_Bulanan.pdf',
+            fileType: 'application/pdf',
+            dataUrl: null,
+            summaryText: 'Nota dinas pengajuan Ruang Rapat Executive untuk evaluasi kinerja bulanan bersama tim terkait.'
+          }
+        },
+        {
+          id: 'BK-2026-095',
+          queueNumber: null,
+          roomId: 'RM-AUD-01',
+          roomName: 'Auditorium Utama',
+          applicantId: 'NT121526',
+          applicantName: 'Sindhu Wiranata',
+          department: 'Divisi Pengembangan Bisnis',
+          purpose: 'Seminar Tahunan Pengembangan Usaha Nur Tower',
+          date: today,
+          startTime: '08:00',
+          endTime: '12:00',
+          participants: 180,
+          status: 'Disetujui',
+          adminNote: 'Dokumen lengkap, susunan acara dan daftar peserta sesuai kapasitas Auditorium Utama.',
+          authorityNote: 'Disetujui. Harap koordinasi teknis audio-visual dengan petugas lantai 3 minimal 30 menit sebelum acara.',
+          document: {
+            fileName: 'Proposal_Seminar_Tahunan_Auditorium.pdf',
+            fileType: 'application/pdf',
+            dataUrl: null,
+            summaryText: 'Proposal lengkap pelaksanaan Seminar Tahunan di Auditorium Utama dengan estimasi 180 peserta.'
+          }
+        },
+        {
+          id: 'BK-2026-091',
+          queueNumber: null,
+          roomId: 'RM-SKY-03',
+          roomName: 'Sky Lounge & Conference',
+          applicantId: 'NT121526',
+          applicantName: 'Sindhu Wiranata',
+          department: 'Divisi Pengembangan Bisnis',
+          purpose: 'Forum Jamuan & Presentasi Tamu Mitra',
+          date: '2026-12-08',
+          startTime: '14:00',
+          endTime: '16:00',
+          participants: 40,
+          status: 'Ditolak',
+          adminNote: 'Dokumen sudah diperiksa dan diteruskan ke Pihak Berwenang.',
+          authorityNote: 'Ditolak karena pada slot waktu tersebut ruangan diprioritaskan untuk agenda direksi.',
+          document: {
+            fileName: 'Permohonan_Pertemuan_Mitra.pdf',
+            fileType: 'application/pdf',
+            dataUrl: null,
+            summaryText: 'Surat permohonan penggunaan Sky Lounge & Conference untuk forum jamuan mitra eksternal.'
+          }
+        }
+      ];
+    }
+
+    function createInitialNotifications() {
+      return [
+        {
+          id: 'NTF-1',
+          targetRole: 'pemohon',
+          title: 'Pengajuan Disetujui',
+          message: 'Pengajuan BK-2026-095 (Auditorium Utama) telah disetujui. e-Pass sudah tersedia.',
+          time: 'Hari ini, 08:10',
+          read: false
+        },
+        {
+          id: 'NTF-2',
+          targetRole: 'admin',
+          title: 'Antrian Verifikasi Baru',
+          message: 'Terdapat pengajuan menunggu verifikasi kelengkapan data & dokumen dari Sindhu Wiranata.',
+          time: 'Hari ini, 08:30',
+          read: false
+        },
+        {
+          id: 'NTF-3',
+          targetRole: 'berwenang',
+          title: 'Menunggu Keputusan Akhir',
+          message: 'Pengajuan BK-2026-099 (Ruang Rapat Executive) telah lolos verifikasi Admin Officer.',
+          time: 'Hari ini, 08:00',
+          read: false
+        }
+      ];
+    }
+
+    // ==================== 3. STATE APLIKASI ====================
+    const state = {
+      currentUser: null,
+      activeTab: 'dashboard',
+      pemohonFilter: 'ALL',
+      adminRoomFilter: '',
+      preselectedRoomId: '',
+      rooms: JSON.parse(JSON.stringify(INITIAL_ROOMS)),
+      bookings: createInitialBookings(),
+      notifications: createInitialNotifications(),
+      uploadedDocData: null
+    };
+
+    // ==================== 4. LOGIN & HAK AKSES ====================
+    function renderQuickAccounts() {
+      const grid = document.getElementById('quickAccountGrid');
+      const select = document.getElementById('switchUserSelect');
+
+      grid.innerHTML = USERS.map(user => {
+        const badgeAccent =
+          user.role === 'pemohon'
+            ? 'bg-indigo-50 text-indigo-700'
+            : user.role === 'admin'
+            ? 'bg-amber-50 text-amber-800'
+            : 'bg-emerald-50 text-emerald-700';
+        return `
+          <button
+            type="button"
+            onclick="loginById('${user.id}')"
+            class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 hover:shadow-md text-left transition cursor-pointer group"
+          >
+            ${renderUserAvatar(user, 'w-12 h-12')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-sm text-slate-900 truncate group-hover:text-indigo-700">${user.name}</span>
+                <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 shrink-0">${user.id}</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${badgeAccent}">${user.roleLabel}</span>
+                <span class="text-[11px] text-slate-500 truncate">${user.title}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      select.innerHTML = USERS.map(user => `
+        <option value="${user.id}">${user.id} — ${user.name} (${user.roleLabel})</option>
+      `).join('');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const rawId = document.getElementById('loginIdInput').value.trim().toUpperCase();
+      const errorEl = document.getElementById('loginErrorMsg');
+
+      if (!rawId) {
+        errorEl.textContent = 'Silakan masukkan ID Pengguna terlebih dahulu.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const found = USERS.find(u => u.id === rawId);
+      if (!found) {
+        errorEl.textContent = `ID Pengguna "${rawId}" tidak terdaftar. Gunakan salah satu ID resmi yang tersedia.`;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      loginById(found.id);
+    });
+
+    function loginById(userId) {
+      const user = USERS.find(u => u.id === userId);
+      if (!user) return;
+
+      state.currentUser = user;
+      state.activeTab = 'dashboard';
+      state.pemohonFilter = 'ALL';
+      document.getElementById('loginIdInput').value = '';
+      document.getElementById('switchUserSelect').value = user.id;
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      renderAppShell();
+      showToast(`Selamat datang, ${user.name} (${user.roleLabel})`, 'success');
+    }
+
+    function quickSwitchAccount(userId) {
+      if (userId) loginById(userId);
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      document.getElementById('notifPanel').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      showToast('Anda telah keluar dari portal.', 'info');
+    }
+
+    // ==================== 5. NAVIGASI TAB & PROFIL PENGGUNA ====================
+    function getTabsForRole(role) {
+      if (role === 'pemohon') {
+        return [
+          { id: 'dashboard', label: 'Pengajuan Saya' },
+          { id: 'ajukan', label: 'Buat Pengajuan Baru' },
+          { id: 'ruangan', label: 'Daftar Ruangan' }
+        ];
+      }
+      if (role === 'admin') {
+        return [
+          { id: 'dashboard', label: 'Antrian Verifikasi Admin' },
+          { id: 'ruangan', label: 'Daftar & Kelola Ruangan' }
+        ];
+      }
+      return [
+        { id: 'dashboard', label: 'Monitor & Keputusan Akhir' },
+        { id: 'ruangan', label: 'Daftar Ruangan' }
+      ];
+    }
+
+    function switchTab(tabId) {
+      const validTabs = getTabsForRole(state.currentUser.role).map(t => t.id);
+      state.activeTab = validTabs.includes(tabId) ? tabId : 'dashboard';
+      renderNavigationTabs();
+      renderTabContent();
+    }
+
+    function renderNavigationTabs() {
+      const tabs = getTabsForRole(state.currentUser.role);
+      const desktopNav = document.getElementById('desktopNavTabs');
+      const mobileNav = document.getElementById('mobileNavTabs');
+
+      const renderBtn = (tab, isMobile = false) => {
+        const isActive = state.activeTab === tab.id;
+        return `
+          <button
+            type="button"
+            onclick="switchTab('${tab.id}')"
+            class="${isMobile ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-2 text-xs'} rounded-lg font-bold whitespace-nowrap transition cursor-pointer ${
+              isActive
+                ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:text-white hover:bg-white/10'
+            }"
+          >
+            ${tab.label}
+          </button>
+        `;
+      };
+
+      desktopNav.innerHTML = tabs.map(t => renderBtn(t, false)).join('');
+      mobileNav.innerHTML = tabs.map(t => renderBtn(t, true)).join('');
+    }
+
+    function renderAppShell() {
+      const user = state.currentUser;
+      document.getElementById('headerRoleSubtitle').textContent = `${user.roleLabel} • ID ${user.id}`;
+      document.getElementById('footerAccountInfo').textContent = `Login: ${user.name} (${user.id}) • ${user.roleLabel}`;
+
+      const badgeColor =
+        user.role === 'pemohon'
+          ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30'
+          : user.role === 'admin'
+          ? 'bg-amber-400/20 text-amber-200 border-amber-400/30'
+          : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
+
+      const activeRoomsCount = state.rooms.filter(r => r.status === 'Aktif').length;
+
+      document.getElementById('activeProfileCard').innerHTML = `
+        <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-amber-400/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute left-1/3 -bottom-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-2xl"></div>
+
+        <div class="relative z-10 flex items-center gap-4 sm:gap-5 min-w-0">
+          ${renderUserAvatar(user, 'w-16 h-16 sm:w-20 sm:h-20')}
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Profil Aktif</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badgeColor}">${user.roleLabel}</span>
+              <span class="text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-md bg-white/10 text-amber-200 border border-white/15">${user.id}</span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white truncate mt-1">${user.name}</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5 truncate">${user.title} &bull; ${user.department}</p>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex flex-wrap items-center gap-3 self-start lg:self-center">
+          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl px-4 py-2.5 text-left">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">Fasilitas Gedung</span>
+            <span class="font-display text-sm font-extrabold text-white">${activeRoomsCount} Ruangan Siap Pakai</span>
+          </div>
+          <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-2xl px-4 py-2.5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 block">Status Akun</span>
+              <span class="text-xs font-bold text-white">Hak Akses Tervalidasi</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderNavigationTabs();
+      renderNotifications();
+      renderTabContent();
+    }
+
+    // ==================== 6. DETEKSI BENTROK JADWAL ====================
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function checkScheduleConflict(roomId, date, startTime, endTime) {
+      const newStart = timeToMinutes(startTime);
+      const newEnd = timeToMinutes(endTime);
+
+      if (newEnd <= newStart) {
+        return {
+          conflict: true,
+          reason: 'Waktu selesai harus lebih akhir daripada waktu mulai.'
+        };
+      }
+
+      const overlapping = state.bookings.find(b => {
+        if (b.roomId !== roomId || b.date !== date) return false;
+        if (b.status === 'Ditolak') return false;
+
+        const exStart = timeToMinutes(b.startTime);
+        const exEnd = timeToMinutes(b.endTime);
+        return newStart < exEnd && newEnd > exStart;
+      });
+
+      if (overlapping) {
+        return {
+          conflict: true,
+          reason: `Jadwal bentrok dengan pengajuan ${overlapping.id} (${overlapping.startTime}–${overlapping.endTime}, status: ${overlapping.status}). Silakan pilih jadwal atau ruangan lain.`
+        };
+      }
+
+      return { conflict: false, reason: '' };
+    }
+
+    // ==================== 7. RENDER KONTEN MASING-MASING PERAN ====================
+    function renderTabContent() {
+      const role = state.currentUser.role;
+      const container = document.getElementById('tabContentArea');
+
+      if (role === 'pemohon') {
+        if (state.activeTab === 'dashboard') renderPemohonDashboard(container);
+        else if (state.activeTab === 'ajukan') renderPemohonForm(container);
+        else if (state.activeTab === 'ruangan') renderPemohonRooms(container);
+      } else if (role === 'admin') {
+        if (state.activeTab === 'dashboard') renderAdminDashboard(container);
+        else if (state.activeTab === 'ruangan') renderAdminRooms(container);
+      } else if (role === 'berwenang') {
+        if (state.activeTab === 'dashboard') renderBerwenangDashboard(container);
+        else if (state.activeTab === 'ruangan') renderBerwenangRooms(container);
+      }
+    }
+
+    // -------------------- 7A. LAMAN PEMOHON (NT121526) --------------------
+    function isPemohonPending(status) {
+      return status === 'Menunggu Persetujuan Admin' || status === 'Menunggu Persetujuan Pihak Berwenang';
+    }
+
+    function renderPemohonDashboard(container) {
+      const myBookings = state.bookings.filter(b => b.applicantId === state.currentUser.id);
+      const pendingCount = myBookings.filter(b => isPemohonPending(b.status)).length;
+      const approvedCount = myBookings.filter(b => b.status === 'Disetujui').length;
+      const rejectedCount = myBookings.filter(b => b.status === 'Ditolak').length;
+
+      let filtered = myBookings;
+      if (state.pemohonFilter === 'PENDING') {
+        filtered = myBookings.filter(b => isPemohonPending(b.status));
+      } else if (state.pemohonFilter === 'APPROVED') {
+        filtered = myBookings.filter(b => b.status === 'Disetujui');
+      } else if (state.pemohonFilter === 'REJECTED') {
+        filtered = myBookings.filter(b => b.status === 'Ditolak');
+      }
+
+      const filterTabs = [
+        { key: 'ALL', label: `Semua Pengajuan (${myBookings.length})` },
+        { key: 'PENDING', label: `Menunggu Persetujuan (${pendingCount})` },
+        { key: 'APPROVED', label: `Disetujui (${approvedCount})` },
+        { key: 'REJECTED', label: `Ditolak (${rejectedCount})` }
+      ];
+
+      container.innerHTML = `
+        <!-- 4 Kartu Ringkasan Eksekutif -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="setPemohonFilter('ALL')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Total</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-500">Semua Pengajuan</p>
+            <p class="font-display text-3xl font-extrabold text-slate-900 mt-0.5">${myBookings.length}</p>
+          </div>
+
+          <div onclick="setPemohonFilter('PENDING')" class="cursor-pointer bg-white rounded-2xl border border-amber-200/90 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Proses</span>
+            </div>
+            <p class="text-xs font-semibold text-amber-700">Menunggu Persetujuan</p>
+            <p class="font-display text-3xl font-extrabold text-amber-700 mt-0.5">${pendingCount}</p>
+          </div>
+
+          <div onclick="setPemohonFilter('APPROVED')" class="cursor-pointer bg-white rounded-2xl border border-emerald-200/90 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">e-Pass Siap</span>
+            </div>
+            <p class="text-xs font-semibold text-emerald-700">Disetujui</p>
+            <p class="font-display text-3xl font-extrabold text-emerald-700 mt-0.5">${approvedCount}</p>
+          </div>
+
+          <div onclick="setPemohonFilter('REJECTED')" class="cursor-pointer bg-white rounded-2xl border border-rose-200/90 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full">Arsip</span>
+            </div>
+            <p class="text-xs font-semibold text-rose-700">Ditolak</p>
+            <p class="font-display text-3xl font-extrabold text-rose-700 mt-0.5">${rejectedCount}</p>
+          </div>
+        </div>
+
+        <!-- Galeri Cepat Pilihan Ruangan Unggulan -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Pilihan Ruangan Nur Tower</span>
+              <h3 class="font-display text-lg font-extrabold text-slate-900">Jelajahi Interior Ruangan</h3>
+            </div>
+            <button type="button" onclick="switchTab('ruangan')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              Lihat Semua (${state.rooms.length} Ruangan) &rarr;
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            ${state.rooms.map(r => {
+              const fallbackUri = getRoomFallbackSVG(r.presetKey || 'executive', r.name);
+              return `
+                <div
+                  onclick="openRoomPhotoModal('${r.id}')"
+                  class="group relative h-36 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 shadow-2xs hover:shadow-lg transition cursor-zoom-in"
+                >
+                  <img
+                    src="${r.imageUrl}"
+                    alt="${r.name}"
+                    onerror="this.onerror=null; this.src='${fallbackUri}';"
+                    class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
+                  <span class="absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-950/75 text-amber-300 border border-amber-400/20">
+                    ${r.floor}
+                  </span>
+                  <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
+                    <p class="font-display font-bold text-xs truncate">${r.name}</p>
+                    <p class="text-[10px] text-slate-300">Kapasitas ${r.capacity} org</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Daftar Pengajuan & Filter Pemohon (Tanpa Spreadsheet Recap) -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap gap-2">
+              ${filterTabs.map(btn => {
+                const active = state.pemohonFilter === btn.key;
+                return `
+                  <button
+                    type="button"
+                    onclick="setPemohonFilter('${btn.key}')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? 'bg-slate-900 text-amber-300 shadow-sm'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                    }"
+                  >
+                    ${btn.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <button
+              type="button"
+              onclick="switchTab('ajukan')"
+              class="rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold px-4 py-2.5 shadow-md shadow-indigo-600/20 transition cursor-pointer self-start md:self-auto"
+            >
+              + Buat Pengajuan Baru
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${filtered.length === 0 ? `
+              <div class="text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl text-sm text-slate-500">
+                Tidak ada data pengajuan pada filter ini.
+              </div>
+            ` : filtered.map(b => renderPemohonBookingCard(b)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setPemohonFilter(key) {
+      state.pemohonFilter = key;
+      renderTabContent();
+    }
+
+    function getStatusBadgeHTML(status) {
+      if (status === 'Disetujui') {
+        return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Disetujui</span>';
+      }
+      if (status === 'Ditolak') {
+        return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">Ditolak</span>';
+      }
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">${status}</span>`;
+    }
+
+    function renderBookingProgressTracker(status) {
+      const step1Done = true;
+      const step2Done = status === 'Menunggu Persetujuan Pihak Berwenang' || status === 'Disetujui' || status === 'Ditolak';
+      const step3Done = status === 'Disetujui' || status === 'Ditolak';
+      const isRejected = status === 'Ditolak';
+
+      return `
+        <div class="flex items-center gap-2 text-[11px] pt-1">
+          <span class="inline-flex items-center gap-1 font-semibold ${step1Done ? 'text-indigo-700' : 'text-slate-400'}">
+            <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+            Diajukan
+          </span>
+          <span class="h-0.5 w-5 ${step2Done ? 'bg-indigo-600' : 'bg-slate-200'}"></span>
+          <span class="inline-flex items-center gap-1 font-semibold ${step2Done ? 'text-indigo-700' : 'text-slate-400'}">
+            <span class="w-4 h-4 rounded-full ${step2Done ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'} text-[10px] flex items-center justify-center font-bold">2</span>
+            Verifikasi Admin
+          </span>
+          <span class="h-0.5 w-5 ${step3Done ? (isRejected ? 'bg-rose-500' : 'bg-emerald-600') : 'bg-slate-200'}"></span>
+          <span class="inline-flex items-center gap-1 font-semibold ${step3Done ? (isRejected ? 'text-rose-700' : 'text-emerald-700') : 'text-slate-400'}">
+            <span class="w-4 h-4 rounded-full ${step3Done ? (isRejected ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white') : 'bg-slate-200 text-slate-600'} text-[10px] flex items-center justify-center font-bold">3</span>
+            ${isRejected ? 'Ditolak' : 'Keputusan & e-Pass'}
+          </span>
+        </div>
+      `;
+    }
+
+    function renderPemohonBookingCard(b) {
+      const isApproved = b.status === 'Disetujui';
+      const room = state.rooms.find(r => r.id === b.roomId);
+      const fallbackDataUri = getRoomFallbackSVG(room ? room.presetKey : 'executive', b.roomName);
+
+      return `
+        <div class="border border-slate-200/90 rounded-2xl p-4 sm:p-5 hover:border-indigo-300 hover:shadow-lg transition bg-white flex flex-col md:flex-row gap-4">
+          <!-- Thumbnail Foto Ruangan -->
+          <div
+            onclick="openRoomPhotoModal('${b.roomId}')"
+            title="Klik untuk melihat gambar ruangan ${b.roomName}"
+            class="w-full md:w-48 h-40 md:h-auto rounded-xl overflow-hidden bg-slate-900 shrink-0 relative group cursor-zoom-in"
+          >
+            <img
+              src="${room ? room.imageUrl : ''}"
+              alt="${b.roomName}"
+              onerror="this.onerror=null; this.src='${fallbackDataUri}';"
+              class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-2.5 left-2.5 right-2.5 text-[10px] font-bold text-amber-200 truncate">
+              ${room ? room.floor : 'Nur Tower'} &bull; Lihat Foto
+            </span>
+          </div>
+
+          <!-- Detail Pengajuan -->
+          <div class="flex-1 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-300">${b.id}</span>
+                  <h4 class="font-display font-bold text-base text-slate-900">${b.roomName}</h4>
+                  ${getStatusBadgeHTML(b.status)}
+                </div>
+                <p class="text-sm font-semibold text-slate-700 mt-1">${b.purpose}</p>
+                ${renderBookingProgressTracker(b.status)}
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openDocumentModal('${b.id}')"
+                  class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer transition"
+                >
+                  Buka Dokumen
+                </button>
+                ${isApproved ? `
+                  <button
+                    type="button"
+                    onclick="openEpassModal('${b.id}')"
+                    class="rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold px-4 py-2 shadow-sm cursor-pointer transition"
+                  >
+                    Lihat e-Pass
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 pt-2.5 border-t border-slate-100">
+              <div><strong class="text-slate-800">Tanggal:</strong> ${b.date}</div>
+              <div><strong class="text-slate-800">Waktu:</strong> ${b.startTime} – ${b.endTime} WIB</div>
+              <div><strong class="text-slate-800">Peserta:</strong> ${b.participants} orang</div>
+            </div>
+
+            ${b.adminNote ? `
+              <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+                <strong class="text-slate-800">Catatan Admin Officer:</strong> ${b.adminNote}
+              </p>
+            ` : ''}
+
+            ${b.authorityNote ? `
+              <p class="text-xs text-slate-700 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3.5 py-2">
+                <strong class="text-slate-900">Catatan Pihak Berwenang:</strong> ${b.authorityNote}
+              </p>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPemohonForm(container) {
+      const activeRooms = state.rooms.filter(r => r.status === 'Aktif');
+      const selectedId = state.preselectedRoomId || (activeRooms[0] ? activeRooms[0].id : '');
+      state.preselectedRoomId = '';
+      state.uploadedDocData = null;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm max-w-4xl mx-auto space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Formulir Reservasi Nur Tower</span>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Ajukan Peminjaman Ruangan</h3>
+            </div>
+            <button type="button" onclick="switchTab('dashboard')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+              &larr; Kembali ke Daftar
+            </button>
+          </div>
+
+          <form id="bookingSubmitForm" class="space-y-5">
+            <!-- Pilihan Ruangan + Pratinjau Foto Ruangan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 space-y-4">
+                <div>
+                  <label for="bookRoomId" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pilih Ruangan</label>
+                  <select
+                    id="bookRoomId"
+                    onchange="updateBookingFormRoomPreview(); previewScheduleCheck();"
+                    required
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    ${activeRooms.map(r => `
+                      <option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>
+                        ${r.name} — ${r.floor} (Maks. ${r.capacity} orang)
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="bookPurpose" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tujuan / Nama Kegiatan</label>
+                  <input
+                    type="text"
+                    id="bookPurpose"
+                    required
+                    placeholder="Contoh: Rapat Koordinasi Peluncuran Produk Kuartal II"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="bookDate" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tanggal</label>
+                    <input
+                      type="date"
+                      id="bookDate"
+                      value="${getTodayISO()}"
+                      onchange="previewScheduleCheck()"
+                      required
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label for="bookStartTime" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Jam Mulai</label>
+                    <input
+                      type="time"
+                      id="bookStartTime"
+                      value="10:00"
+                      onchange="previewScheduleCheck()"
+                      required
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label for="bookEndTime" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Jam Selesai</label>
+                    <input
+                      type="time"
+                      id="bookEndTime"
+                      value="12:00"
+                      onchange="previewScheduleCheck()"
+                      required
+                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="bookParticipants" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Jumlah Peserta</label>
+                  <input
+                    type="number"
+                    id="bookParticipants"
+                    min="1"
+                    value="12"
+                    required
+                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- Kartu Pratinjau Ruangan Terpilih -->
+              <div id="bookingFormRoomPreview" class="lg:col-span-5 rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 shadow-2xs">
+                <!-- Dirender dinamis -->
+              </div>
+            </div>
+
+            <!-- Pengecekan Bentrok Jadwal Otomatis -->
+            <div id="scheduleCheckBanner" class="rounded-2xl p-4 border text-xs sm:text-sm font-medium">
+              <!-- Dirender dinamis -->
+            </div>
+
+            <!-- Lampiran Dokumen -->
+            <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/70 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="bookDocFile" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Lampiran Dokumen Permohonan (PDF / Gambar / Surat Tugas)
+                </label>
+                <span id="uploadedFileBadge" class="text-xs font-semibold text-indigo-600">Menggunakan surat permohonan standar</span>
+              </div>
+              <input
+                type="file"
+                id="bookDocFile"
+                accept=".pdf,image/*"
+                onchange="handleDocFileChange(event)"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer"
+              />
+              <textarea
+                id="bookDocSummary"
+                rows="2"
+                placeholder="Ringkasan dokumen atau kebutuhan fasilitas tambahan (misal: proyektor, konsumsi, layout kursi)..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onclick="switchTab('dashboard')"
+                class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-5 py-3 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                class="rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold px-6 py-3 shadow-md shadow-indigo-600/20 cursor-pointer"
+              >
+                Kirim Pengajuan ke Admin Officer
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      updateBookingFormRoomPreview();
+      previewScheduleCheck();
+      document.getElementById('bookingSubmitForm').addEventListener('submit', handleBookingSubmit);
+    }
+
+    function updateBookingFormRoomPreview() {
+      const selectEl = document.getElementById('bookRoomId');
+      const box = document.getElementById('bookingFormRoomPreview');
+      if (!selectEl || !box) return;
+
+      const room = state.rooms.find(r => r.id === selectEl.value);
+      if (!room) return;
+
+      box.innerHTML = `
+        ${renderRoomPhotoHTML(room, 'h-44', true)}
+        <div class="p-4 space-y-2">
+          <h4 class="font-display font-bold text-base text-slate-900">${room.name}</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">${room.description}</p>
+          <div class="flex flex-wrap gap-1 pt-1">
+            ${room.facilities.slice(0, 4).map(f => `<span class="text-[10px] font-medium bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${f}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDocFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        state.uploadedDocData = null;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        state.uploadedDocData = {
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          dataUrl: e.target.result
+        };
+        const badge = document.getElementById('uploadedFileBadge');
+        if (badge) badge.textContent = `File siap: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewScheduleCheck() {
+      const roomId = document.getElementById('bookRoomId')?.value;
+      const date = document.getElementById('bookDate')?.value;
+      const startTime = document.getElementById('bookStartTime')?.value;
+      const endTime = document.getElementById('bookEndTime')?.value;
+      const banner = document.getElementById('scheduleCheckBanner');
+      if (!banner || !roomId || !date || !startTime || !endTime) return;
+
+      const result = checkScheduleConflict(roomId, date, startTime, endTime);
+      if (result.conflict) {
+        banner.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50 text-rose-800 text-xs sm:text-sm font-medium';
+        banner.innerHTML = `<strong>Jadwal Tidak Tersedia:</strong> ${result.reason}`;
+      } else {
+        banner.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-medium';
+        banner.innerHTML = `<strong>Jadwal Tersedia:</strong> Slot ruangan kosong dan siap diajukan pada ${date} pukul ${startTime}–${endTime} WIB.`;
+      }
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const roomId = document.getElementById('bookRoomId').value;
+      const room = state.rooms.find(r => r.id === roomId);
+      const purpose = document.getElementById('bookPurpose').value.trim();
+      const date = document.getElementById('bookDate').value;
+      const startTime = document.getElementById('bookStartTime').value;
+      const endTime = document.getElementById('bookEndTime').value;
+      const participants = parseInt(document.getElementById('bookParticipants').value, 10);
+      const docSummary = document.getElementById('bookDocSummary').value.trim();
+
+      if (!room) return;
+
+      if (participants > room.capacity) {
+        showToast(`Jumlah peserta (${participants}) melebihi kapasitas ${room.name} (${room.capacity} orang).`, 'error');
+        return;
+      }
+
+      const conflictCheck = checkScheduleConflict(roomId, date, startTime, endTime);
+      if (conflictCheck.conflict) {
+        showToast('Jadwal bentrok! Silakan pilih jam atau ruangan lain.', 'error');
+        return;
+      }
+
+      const adminPendingCount = state.bookings.filter(b => b.status === 'Menunggu Persetujuan Admin').length;
+      const newId = `BK-2026-${Math.floor(200 + Math.random() * 799)}`;
+
+      const newBooking = {
+        id: newId,
+        queueNumber: adminPendingCount + 1,
+        roomId: room.id,
+        roomName: room.name,
+        applicantId: state.currentUser.id,
+        applicantName: state.currentUser.name,
+        department: state.currentUser.department,
+        purpose,
+        date,
+        startTime,
+        endTime,
+        participants,
+        status: 'Menunggu Persetujuan Admin',
+        adminNote: '',
+        authorityNote: '',
+        document: {
+          fileName: state.uploadedDocData ? state.uploadedDocData.fileName : `Surat_Permohonan_${newId}.pdf`,
+          fileType: state.uploadedDocData ? state.uploadedDocData.fileType : 'application/pdf',
+          dataUrl: state.uploadedDocData ? state.uploadedDocData.dataUrl : null,
+          summaryText: docSummary || `Permohonan peminjaman ${room.name} untuk kegiatan "${purpose}" dengan ${participants} peserta.`
+        }
+      };
+
+      state.bookings.unshift(newBooking);
+      pushNotification('admin', 'Antrian Verifikasi Baru', `Pengajuan ${newId} (${room.name}) dari ${state.currentUser.name} menunggu verifikasi Admin Officer.`);
+      renderNotifications();
+      showToast(`Pengajuan ${newId} berhasil dikirim ke antrian Admin Officer.`, 'success');
+      switchTab('dashboard');
+    }
+
+    function goToBookingWithRoom(roomId) {
+      state.preselectedRoomId = roomId;
+      switchTab('ajukan');
+    }
+
+    function renderPemohonRooms(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Katalog Ruangan Nur Tower</span>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Daftar &amp; Tampilan Jenis Ruangan</h3>
+              <p class="text-sm text-slate-500 mt-1">Klik gambar ruangan untuk melihat foto interior lebih besar, atau langsung ajukan peminjaman.</p>
+            </div>
+            <span class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-slate-900 text-amber-300 self-start sm:self-center">
+              ${state.rooms.length} Jenis Ruangan
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${state.rooms.map(r => `
+              <div class="group border border-slate-200/90 rounded-2xl overflow-hidden bg-white flex flex-col justify-between hover:border-indigo-300 hover:shadow-xl transition duration-300">
+                <div>
+                  ${renderRoomPhotoHTML(r, 'h-52', true)}
+                  <div class="p-5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">${r.roomType}</span>
+                      <span class="text-[11px] font-mono text-slate-400">${r.id}</span>
+                    </div>
+                    <h4 class="font-display text-lg font-extrabold text-slate-900 group-hover:text-indigo-700 transition">${r.name}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${r.description}</p>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      ${r.facilities.map(f => `<span class="text-[11px] bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">${f}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="px-5 pb-5 pt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="openRoomPhotoModal('${r.id}')"
+                    class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2.5 cursor-pointer transition"
+                  >
+                    Lihat Ruangan
+                  </button>
+                  <button
+                    type="button"
+                    ${r.status !== 'Aktif' ? 'disabled' : ''}
+                    onclick="goToBookingWithRoom('${r.id}')"
+                    class="flex-1 rounded-xl ${
+                      r.status === 'Aktif'
+                        ? 'bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white cursor-pointer shadow-sm'
+                        : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                    } text-xs font-bold py-2.5 transition"
+                  >
+                    ${r.status === 'Aktif' ? 'Ajukan Ruangan' : 'Dalam Perawatan'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- 7B. LAMAN ADMIN OFFICER (NT122926 & NT121326) --------------------
+    function renderAdminDashboard(container) {
+      const queueList = state.bookings.filter(b => b.status === 'Menunggu Persetujuan Admin');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Verifikasi Kelengkapan Data &amp; Dokumen</span>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Antrian Verifikasi Admin Officer</h3>
+            </div>
+            <span class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+              ${queueList.length} Antrian Menunggu Persetujuan Admin
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            ${queueList.length === 0 ? `
+              <div class="text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl text-sm text-slate-500">
+                Tidak ada antrian pengajuan yang menunggu persetujuan admin saat ini.
+              </div>
+            ` : queueList.map((item, idx) => {
+              const queueNo = String(idx + 1).padStart(2, '0');
+              const room = state.rooms.find(r => r.id === item.roomId);
+              const fallbackUri = getRoomFallbackSVG(room ? room.presetKey : 'executive', item.roomName);
+
+              return `
+                <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/40 hover:border-amber-300 hover:shadow-md transition flex flex-col lg:flex-row gap-4">
+                  <!-- Thumbnail Ruangan -->
+                  <div
+                    onclick="openRoomPhotoModal('${item.roomId}')"
+                    class="w-full lg:w-44 h-36 lg:h-auto rounded-xl overflow-hidden bg-slate-900 shrink-0 relative group cursor-zoom-in"
+                  >
+                    <img
+                      src="${room ? room.imageUrl : ''}"
+                      alt="${item.roomName}"
+                      onerror="this.onerror=null; this.src='${fallbackUri}';"
+                      class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+                    <span class="absolute bottom-2 left-2.5 text-[10px] font-bold text-amber-200">${room ? room.floor : 'Nur Tower'}</span>
+                  </div>
+
+                  <!-- Detail Antrian -->
+                  <div class="flex-1 space-y-3 min-w-0">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="flex items-start gap-3">
+                        <div class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs font-extrabold shrink-0 shadow-2xs">
+                          NO. ANTRIAN #${queueNo}
+                        </div>
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-xs font-bold text-indigo-600">${item.id}</span>
+                            <h4 class="font-display font-bold text-base text-slate-900">${item.roomName}</h4>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                              Menunggu Persetujuan Admin
+                            </span>
+                          </div>
+                          <p class="text-sm font-medium text-slate-700 mt-1">${item.purpose}</p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onclick="openDocumentModal('${item.id}')"
+                        class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                      >
+                        Buka Dokumen
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs text-slate-600 bg-white border border-slate-200/80 rounded-xl p-3">
+                      <div><strong>Pemohon:</strong> ${item.applicantName} (${item.applicantId})</div>
+                      <div><strong>Tanggal:</strong> ${item.date}</div>
+                      <div><strong>Waktu:</strong> ${item.startTime} – ${item.endTime} WIB</div>
+                      <div><strong>Peserta:</strong> ${item.participants} orang</div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <label for="adminNote-${item.id}" class="block text-xs font-semibold text-slate-700">
+                        Catatan Pemeriksaan Kelengkapan Data &amp; Dokumen
+                      </label>
+                      <input
+                        type="text"
+                        id="adminNote-${item.id}"
+                        placeholder="Tuliskan hasil verifikasi berkas atau alasan pengembalian..."
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onclick="rejectByAdmin('${item.id}')"
+                        class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-4 py-2 cursor-pointer"
+                      >
+                        Tolak (Berkas Tidak Lengkap)
+                      </button>
+                      <button
+                        type="button"
+                        onclick="verifyByAdmin('${item.id}')"
+                        class="rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold px-4 py-2 shadow-sm cursor-pointer"
+                      >
+                        Teruskan ke Pihak Berwenang
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function verifyByAdmin(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      const noteInput = document.getElementById(`adminNote-${bookingId}`);
+      const note = noteInput ? noteInput.value.trim() : '';
+
+      booking.status = 'Menunggu Persetujuan Pihak Berwenang';
+      booking.queueNumber = null;
+      booking.adminNote = note || `Data dan dokumen lengkap telah diverifikasi oleh ${state.currentUser.name} (${state.currentUser.id}).`;
+
+      pushNotification('berwenang', 'Pengajuan Lolos Verifikasi Admin', `Pengajuan ${booking.id} (${booking.roomName}) menunggu keputusan akhir Pihak Berwenang.`);
+      pushNotification('pemohon', 'Lolos Verifikasi Admin Officer', `Pengajuan ${booking.id} telah diverifikasi oleh ${state.currentUser.name} dan diteruskan ke Pihak Berwenang.`);
+      renderNotifications();
+      showToast(`Pengajuan ${booking.id} diteruskan ke Pihak Berwenang.`, 'success');
+      renderTabContent();
+    }
+
+    function rejectByAdmin(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      const noteInput = document.getElementById(`adminNote-${bookingId}`);
+      const note = noteInput ? noteInput.value.trim() : '';
+
+      booking.status = 'Ditolak';
+      booking.queueNumber = null;
+      booking.adminNote = note || `Ditolak pada tahap verifikasi Admin Officer (${state.currentUser.name}) karena kelengkapan data/dokumen belum sesuai.`;
+
+      pushNotification('pemohon', 'Pengajuan Ditolak Admin', `Pengajuan ${booking.id} (${booking.roomName}) ditolak saat verifikasi Admin Officer.`);
+      renderNotifications();
+      showToast(`Pengajuan ${booking.id} ditolak pada tahap verifikasi admin.`, 'info');
+      renderTabContent();
+    }
+
+    function renderAdminRooms(container) {
+      const query = state.adminRoomFilter.toLowerCase();
+      const filteredRooms = state.rooms.filter(r =>
+        r.name.toLowerCase().includes(query) ||
+        r.roomType.toLowerCase().includes(query) ||
+        r.floor.toLowerCase().includes(query)
+      );
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Manajemen Fasilitas Gedung</span>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Kelola Daftar &amp; Fasilitas Ruangan</h3>
+            </div>
+            <input
+              type="text"
+              value="${state.adminRoomFilter}"
+              oninput="handleAdminRoomSearch(this.value)"
+              placeholder="Cari nama, jenis, atau lantai ruangan..."
+              class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${filteredRooms.map(r => `
+              <div class="group border border-slate-200/90 rounded-2xl overflow-hidden bg-white flex flex-col justify-between hover:border-indigo-300 hover:shadow-xl transition duration-300">
+                <div>
+                  ${renderRoomPhotoHTML(r, 'h-48', true)}
+                  <div class="p-5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">${r.roomType}</span>
+                      <span class="text-[11px] font-mono text-slate-400">${r.id}</span>
+                    </div>
+                    <h4 class="font-display text-lg font-extrabold text-slate-900">${r.name}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${r.description}</p>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      ${r.facilities.map(f => `<span class="text-[11px] bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">${f}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="px-5 pb-5 pt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="openRoomPhotoModal('${r.id}')"
+                    class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2.5 cursor-pointer transition"
+                  >
+                    Lihat Foto
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openRoomEditModal('${r.id}')"
+                    class="flex-1 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold py-2.5 transition cursor-pointer"
+                  >
+                    Edit Ruangan &amp; Fasilitas
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminRoomSearch(val) {
+      state.adminRoomFilter = val;
+      renderAdminRooms(document.getElementById('tabContentArea'));
+    }
+
+    function updateEditRoomPreview(imageUrl, labelName = 'Pratinjau Interior Ruangan') {
+      const box = document.getElementById('editRoomImagePreviewBox');
+      if (!box) return;
+      const fallbackUri = getRoomFallbackSVG('executive', labelName);
+      box.innerHTML = `
+        <img
+          src="${imageUrl || fallbackUri}"
+          alt="${labelName}"
+          onerror="this.onerror=null; this.src='${fallbackUri}';"
+          class="w-full h-full object-cover object-center"
+        />
+      `;
+    }
+
+    function applyRoomImagePreset(presetKey) {
+      if (!presetKey || !ROOM_IMAGE_PRESETS[presetKey]) return;
+      const url = ROOM_IMAGE_PRESETS[presetKey];
+      document.getElementById('editRoomImageUrl').value = url;
+      const name = document.getElementById('editRoomName').value || 'Nur Tower';
+      updateEditRoomPreview(url, name);
+    }
+
+    function handleRoomImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        document.getElementById('editRoomImageUrl').value = dataUrl;
+        document.getElementById('editRoomImagePreset').value = '';
+        const name = document.getElementById('editRoomName').value || file.name;
+        updateEditRoomPreview(dataUrl, name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openRoomEditModal(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+
+      document.getElementById('editRoomId').value = room.id;
+      document.getElementById('editRoomName').value = room.name;
+      document.getElementById('editRoomType').value = room.roomType;
+      document.getElementById('editRoomFloor').value = room.floor;
+      document.getElementById('editRoomCapacity').value = room.capacity;
+      document.getElementById('editRoomFacilities').value = room.facilities.join(', ');
+      document.getElementById('editRoomStatus').value = room.status;
+      document.getElementById('editRoomDesc').value = room.description;
+      document.getElementById('editRoomImageUrl').value = room.imageUrl || '';
+      document.getElementById('editRoomImagePreset').value = room.presetKey || '';
+      document.getElementById('editRoomImageFile').value = '';
+
+      updateEditRoomPreview(room.imageUrl, room.name);
+      document.getElementById('roomEditModal').classList.remove('hidden');
+    }
+
+    function closeRoomEditModal() {
+      document.getElementById('roomEditModal').classList.add('hidden');
+    }
+
+    document.getElementById('roomEditForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('editRoomId').value;
+      const room = state.rooms.find(r => r.id === id);
+      if (!room) return;
+
+      const oldName = room.name;
+      const newName = document.getElementById('editRoomName').value.trim();
+      room.name = newName;
+      room.roomType = document.getElementById('editRoomType').value.trim();
+      room.floor = document.getElementById('editRoomFloor').value.trim();
+      room.capacity = parseInt(document.getElementById('editRoomCapacity').value, 10);
+      room.facilities = document.getElementById('editRoomFacilities').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      room.status = document.getElementById('editRoomStatus').value;
+      room.description = document.getElementById('editRoomDesc').value.trim();
+
+      const updatedImageUrl = document.getElementById('editRoomImageUrl').value.trim();
+      if (updatedImageUrl) {
+        room.imageUrl = updatedImageUrl;
+      }
+      const selectedPreset = document.getElementById('editRoomImagePreset').value;
+      if (selectedPreset) {
+        room.presetKey = selectedPreset;
+      }
+
+      if (oldName !== newName) {
+        state.bookings.forEach(b => {
+          if (b.roomId === room.id) b.roomName = newName;
+        });
+      }
+
+      closeRoomEditModal();
+      showToast(`Informasi, gambar, dan fasilitas ${room.name} berhasil diperbarui.`, 'success');
+      renderTabContent();
+    });
+
+    // -------------------- 7C. LAMAN PIHAK BERWENANG (NT120826 & NT121426) --------------------
+    function renderBerwenangDashboard(container) {
+      const pendingAuthority = state.bookings.filter(b => b.status === 'Menunggu Persetujuan Pihak Berwenang');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Keputusan Akhir Pihak Berwenang</span>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Monitor Persetujuan Pengajuan Ruangan</h3>
+            </div>
+            <span class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+              ${pendingAuthority.length} Menunggu Keputusan
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            ${pendingAuthority.length === 0 ? `
+              <div class="text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl text-sm text-slate-500">
+                Seluruh pengajuan yang masuk telah diputuskan.
+              </div>
+            ` : pendingAuthority.map(item => {
+              const room = state.rooms.find(r => r.id === item.roomId);
+              const fallbackUri = getRoomFallbackSVG(room ? room.presetKey : 'executive', item.roomName);
+
+              return `
+                <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/40 hover:border-emerald-300 hover:shadow-md transition flex flex-col lg:flex-row gap-4">
+                  <!-- Thumbnail Ruangan -->
+                  <div
+                    onclick="openRoomPhotoModal('${item.roomId}')"
+                    class="w-full lg:w-44 h-36 lg:h-auto rounded-xl overflow-hidden bg-slate-900 shrink-0 relative group cursor-zoom-in"
+                  >
+                    <img
+                      src="${room ? room.imageUrl : ''}"
+                      alt="${item.roomName}"
+                      onerror="this.onerror=null; this.src='${fallbackUri}';"
+                      class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+                    <span class="absolute bottom-2 left-2.5 text-[10px] font-bold text-amber-200">${room ? room.floor : 'Nur Tower'}</span>
+                  </div>
+
+                  <!-- Detail Pengajuan -->
+                  <div class="flex-1 space-y-3 min-w-0">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-amber-300">${item.id}</span>
+                          <h4 class="font-display font-bold text-base text-slate-900">${item.roomName} — ${item.purpose}</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1">
+                          Pemohon: <strong>${item.applicantName}</strong> (${item.applicantId}) &bull; ${item.department}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onclick="openDocumentModal('${item.id}')"
+                        class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                      >
+                        Buka Dokumen
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 bg-white border border-slate-200/80 rounded-xl p-3">
+                      <div><strong>Tanggal:</strong> ${item.date}</div>
+                      <div><strong>Waktu:</strong> ${item.startTime} – ${item.endTime} WIB</div>
+                      <div><strong>Peserta:</strong> ${item.participants} orang</div>
+                    </div>
+
+                    ${item.adminNote ? `
+                      <p class="text-xs text-slate-700 bg-indigo-50/70 border border-indigo-200/80 rounded-xl px-3.5 py-2">
+                        <strong>Hasil Pemeriksaan Admin:</strong> ${item.adminNote}
+                      </p>
+                    ` : ''}
+
+                    <div class="space-y-1.5">
+                      <label for="authNote-${item.id}" class="block text-xs font-semibold text-slate-700">
+                        Catatan Keputusan Pihak Berwenang
+                      </label>
+                      <input
+                        type="text"
+                        id="authNote-${item.id}"
+                        placeholder="Tambahkan arahan atau alasan persetujuan / penolakan..."
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onclick="decideBooking('${item.id}', 'Ditolak')"
+                        class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-4 py-2 cursor-pointer"
+                      >
+                        Tolak Pengajuan
+                      </button>
+                      <button
+                        type="button"
+                        onclick="decideBooking('${item.id}', 'Disetujui')"
+                        class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 shadow-sm cursor-pointer"
+                      >
+                        Setujui &amp; Terbitkan e-Pass
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function decideBooking(bookingId, decision) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      const noteInput = document.getElementById(`authNote-${bookingId}`);
+      const note = noteInput ? noteInput.value.trim() : '';
+
+      booking.status = decision;
+      booking.authorityNote = note || (
+        decision === 'Disetujui'
+          ? `Disetujui oleh ${state.currentUser.name} (${state.currentUser.title}).`
+          : `Ditolak oleh ${state.currentUser.name} (${state.currentUser.title}).`
+      );
+
+      if (decision === 'Disetujui') {
+        pushNotification('pemohon', 'Pengajuan Disetujui', `Pengajuan ${booking.id} (${booking.roomName}) disetujui. e-Pass sudah dapat dibuka.`);
+        showToast(`Pengajuan ${booking.id} disetujui dan e-Pass diterbitkan.`, 'success');
+      } else {
+        pushNotification('pemohon', 'Pengajuan Ditolak', `Pengajuan ${booking.id} (${booking.roomName}) ditolak oleh Pihak Berwenang.`);
+        showToast(`Pengajuan ${booking.id} telah ditolak.`, 'info');
+      }
+
+      renderNotifications();
+      renderTabContent();
+    }
+
+    // Halaman Daftar Ruangan Pihak Berwenang: berisi jenis-jenis ruangan & gambar ruangan saja
+    function renderBerwenangRooms(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Katalog Fasilitas Gedung</span>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Jenis-Jenis Ruangan Nur Tower</h3>
+              <p class="text-sm text-slate-500 mt-1">Katalog kategori beserta gambar interior setiap jenis ruangan di Nur Tower. Klik gambar untuk melihat tampilan ruangan.</p>
+            </div>
+            <span class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-slate-900 text-amber-300 self-start sm:self-center">
+              ${state.rooms.length} Jenis Ruangan
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${state.rooms.map(r => `
+              <div class="group border border-slate-200/90 rounded-2xl overflow-hidden bg-white hover:border-indigo-300 hover:shadow-xl transition duration-300 flex flex-col justify-between">
+                <div>
+                  ${renderRoomPhotoHTML(r, 'h-52', true)}
+                  <div class="p-5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+                        Jenis Ruangan
+                      </span>
+                      <span class="text-[11px] font-semibold text-slate-500">${r.floor}</span>
+                    </div>
+                    <h4 class="font-display text-lg font-extrabold text-slate-900 pt-0.5 group-hover:text-indigo-700 transition">${r.roomType}</h4>
+                    <p class="text-xs font-medium text-slate-600">${r.name} &bull; Kapasitas ${r.capacity} orang</p>
+                  </div>
+                </div>
+                <div class="px-5 pb-5 pt-1">
+                  <button
+                    type="button"
+                    onclick="openRoomPhotoModal('${r.id}')"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-900 hover:border-slate-900 hover:text-amber-300 text-slate-700 text-xs font-bold py-2.5 transition cursor-pointer"
+                  >
+                    Lihat Gambar Ruangan
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 8. MODAL DOKUMEN, E-PASS & NOTIFIKASI ====================
+    function openDocumentModal(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      const doc = booking.document || {
+        fileName: 'Dokumen_Permohonan.pdf',
+        fileType: 'application/pdf',
+        dataUrl: null,
+        summaryText: 'Lampiran pengajuan peminjaman ruangan Nur Tower.'
+      };
+
+      document.getElementById('docModalTitle').textContent = doc.fileName;
+      const bodyEl = document.getElementById('docModalBody');
+
+      if (doc.dataUrl && doc.fileType.startsWith('image/')) {
+        bodyEl.innerHTML = `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <img src="${doc.dataUrl}" alt="${doc.fileName}" class="w-full max-h-[60vh] object-contain mx-auto" />
+          </div>
+          <p class="text-xs text-slate-500">${doc.summaryText}</p>
+        `;
+      } else if (doc.dataUrl && doc.fileType === 'application/pdf') {
+        bodyEl.innerHTML = `
+          <iframe src="${doc.dataUrl}" class="w-full h-[55vh] rounded-xl border border-slate-200" title="${doc.fileName}"></iframe>
+          <p class="text-xs text-slate-500">${doc.summaryText}</p>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Nur Tower Document Viewer</span>
+                <h4 class="font-display font-bold text-base text-slate-900">Surat Permohonan Peminjaman Ruangan</h4>
+              </div>
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300">${booking.id}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div><strong>Nama Pemohon:</strong> ${booking.applicantName} (${booking.applicantId})</div>
+              <div><strong>Unit / Divisi:</strong> ${booking.department}</div>
+              <div><strong>Ruangan Diminta:</strong> ${booking.roomName}</div>
+              <div><strong>Jadwal:</strong> ${booking.date}, ${booking.startTime}–${booking.endTime} WIB</div>
+              <div><strong>Jumlah Peserta:</strong> ${booking.participants} orang</div>
+              <div><strong>Status Saat Ini:</strong> ${booking.status}</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
+              <strong>Ringkasan Isi Dokumen:</strong><br/>
+              ${doc.summaryText}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('docModal').classList.remove('hidden');
+    }
+
+    function closeDocModal() {
+      document.getElementById('docModal').classList.add('hidden');
+    }
+
+    function openEpassModal(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      const room = state.rooms.find(r => r.id === booking.roomId);
+      document.getElementById('epassModalBody').innerHTML = `
+        <div class="border-2 border-dashed border-amber-300 rounded-2xl p-5 bg-amber-50/30 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Kode Reservasi Resmi</p>
+              <p class="font-mono text-lg font-extrabold text-slate-900">${booking.id}</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white">
+              TERVERIFIKASI &amp; DISETUJUI
+            </span>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2 text-xs">
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Ruangan:</span><strong class="text-slate-900 text-right">${booking.roomName} (${room ? room.floor : 'Nur Tower'})</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Penanggung Jawab:</span><strong class="text-slate-900 text-right">${booking.applicantName} (${booking.applicantId})</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Kegiatan:</span><strong class="text-slate-900 text-right">${booking.purpose}</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Tanggal &amp; Jam:</span><strong class="text-slate-900 text-right">${booking.date} &bull; ${booking.startTime}–${booking.endTime} WIB</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Jumlah Peserta:</span><strong class="text-slate-900 text-right">${booking.participants} orang</strong></div>
+          </div>
+
+          <div class="flex items-center gap-3 bg-white rounded-xl border border-slate-200 p-3">
+            <svg class="w-14 h-14 shrink-0 text-slate-900" viewBox="0 0 64 64" fill="currentColor">
+              <rect x="4" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="4"/>
+              <rect x="9" y="9" width="8" height="8"/>
+              <rect x="42" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="4"/>
+              <rect x="47" y="9" width="8" height="8"/>
+              <rect x="4" y="42" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="4"/>
+              <rect x="9" y="47" width="8" height="8"/>
+              <rect x="28" y="8" width="6" height="6"/>
+              <rect x="28" y="20" width="6" height="12"/>
+              <rect x="38" y="28" width="12" height="6"/>
+              <rect x="28" y="42" width="10" height="6"/>
+              <rect x="46" y="44" width="14" height="14"/>
+            </svg>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Tunjukkan kartu <strong>Nur Tower e-Pass</strong> ini kepada petugas resepsionis atau keamanan lantai saat memasuki ruangan sesuai jadwal.
+            </p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('epassModal').classList.remove('hidden');
+    }
+
+    function closeEpassModal() {
+      document.getElementById('epassModal').classList.add('hidden');
+    }
+
+    function pushNotification(targetRole, title, message) {
+      state.notifications.unshift({
+        id: `NTF-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+        targetRole,
+        title,
+        message,
+        time: 'Baru saja',
+        read: false
+      });
+    }
+
+    function toggleNotifPanel() {
+      const panel = document.getElementById('notifPanel');
+      panel.classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      if (!state.currentUser) return;
+      state.notifications.forEach(n => {
+        if (n.targetRole === state.currentUser.role) n.read = true;
+      });
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      if (!state.currentUser) return;
+      const myNotifs = state.notifications.filter(n => n.targetRole === state.currentUser.role);
+      const unreadCount = myNotifs.filter(n => !n.read).length;
+
+      const badge = document.getElementById('notifBadge');
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('notifList');
+      if (myNotifs.length === 0) {
+        listEl.innerHTML = '<div class="p-4 text-xs text-slate-500 text-center">Belum ada notifikasi.</div>';
+        return;
+      }
+
+      listEl.innerHTML = myNotifs.map(n => `
+        <div class="p-3.5 ${n.read ? 'bg-white' : 'bg-indigo-50/50'} space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900">${n.title}</span>
+            <span class="text-[10px] text-slate-400">${n.time}</span>
+          </div>
+          <p class="text-xs text-slate-600">${n.message}</p>
+        </div>
+      `).join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colorMap = {
+        success: 'bg-emerald-950 border-emerald-400 text-white',
+        error: 'bg-rose-950 border-rose-400 text-white',
+        info: 'bg-slate-950 border-amber-400 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border-l-4 px-4 py-3.5 shadow-xl text-xs sm:text-sm font-medium ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3600);
+    }
+
+    document.addEventListener('click', function (e) {
+      const notifBtn = document.getElementById('notifBtn');
+      const notifPanel = document.getElementById('notifPanel');
+      if (notifBtn && notifPanel && !notifBtn.contains(e.target) && !notifPanel.contains(e.target)) {
+        notifPanel.classList.add('hidden');
+      }
+    });
+
+    // Inisialisasi daftar akun saat dimuat
+    renderQuickAccounts();
+  </script>
+</body>
+</html>
